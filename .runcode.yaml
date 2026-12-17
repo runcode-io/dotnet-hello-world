@@ -1,8 +1,13 @@
+# Runs in the first terminal of a new workspace: onCreate once, onStart at every start.
 onCreate:
-  - sudo apt-get update -y
+  - dotnet restore
 
 onStart:
   - |
-        WS_DOMAIN=`cat /home/ubuntu/runcode/ws-url-domain.txt`
-        printf "\nGO TO THIS URL TO VIEW PAGE \033[4;34m https://5138-${WS_DOMAIN}\033[0;30m\n\n"
-        dotnet watch
+        # Shows the address once the app answers.
+        URL="https://5000-$(cat ~/runcode/ws-url-domain.txt)"
+        (until curl -s -o /dev/null http://127.0.0.1:5000; do kill -0 $$ 2> /dev/null || exit; sleep 1; done
+         printf "\n\033[1mYour app is ready:\033[0m \033[4;34m$URL\033[0m\n\n") > /dev/tty 2>&1 &
+        # Its browser refresh only works on your own computer, so reload the page yourself.
+        export DOTNET_WATCH_SUPPRESS_BROWSER_REFRESH=1
+        dotnet watch --non-interactive
